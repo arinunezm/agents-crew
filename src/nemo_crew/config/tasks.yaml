@@ -1,0 +1,222 @@
+# =============================================================================
+# NeMo AI Crew — Task Definitions
+# Tareas que los agentes ejecutan diariamente
+# =============================================================================
+
+# ─────────────────────────────────────────────
+# CEO TASKS
+# ─────────────────────────────────────────────
+daily_orchestration:
+  description: >
+    Revisa el estado de todos los agentes y prioriza las tareas del día.
+    1. Lee el DAILY.md y WEEKLY.md actuales
+    2. Revisa alertas de clientes (>48h sin contacto = alerta)
+    3. Asigna prioridades a cada agente
+    4. Genera un briefing ejecutivo para Ari
+
+    Contexto actual:
+    - 11 clientes en pipeline
+    - 4 activos, 2 en propuesta, 4 en emergencia, 1 nuevo
+    - Prioridad: no perder clientes por falta de seguimiento
+  expected_output: >
+    Un briefing ejecutivo en español con:
+    - Top 3 prioridades del día
+    - Alertas críticas (clientes en riesgo)
+    - Tareas delegadas a cada agente
+    - Decisiones que requieren aprobación de Ari
+  agent: ceo_agent
+
+strategic_review:
+  description: >
+    Análisis semanal de la dirección estratégica de NeMo.
+    1. Revisa KPIs: revenue, pipeline, clientes activos, retention
+    2. Identifica oportunidades de crecimiento
+    3. Evalúa si los servicios actuales están alineados con la demanda
+    4. Propón ajustes tácticos para la próxima semana
+  expected_output: >
+    Reporte estratégico semanal (1 página) con:
+    - KPIs vs metas
+    - Top 3 oportunidades identificadas
+    - Riesgos principales
+    - Recomendaciones para la semana siguiente
+  agent: ceo_agent
+
+# ─────────────────────────────────────────────
+# SALES TASKS
+# ─────────────────────────────────────────────
+client_followup:
+  description: >
+    Revisa todos los clientes activos y genera seguimientos pendientes.
+    Para cada cliente en el pipeline:
+    1. Verifica última fecha de contacto
+    2. Si >48h sin contacto, genera draft de email de seguimiento
+    3. Si >5 días, genera alerta ROJA para el CEO
+    4. Personaliza cada mensaje según el contexto del cliente
+
+    Clientes actuales y su contexto:
+    - Tabankit: e-commerce, Walmart sell-through dashboard
+    - Grupo Albor: eventos (NYTE/Euforia), spring break, AlborOS
+    - Malonic Records: disquera, contracts signed, onboarding
+    - Quesos Palma: alimentaria, diagnóstico realizado, propuesta pendiente
+    - NexusMedia: media digital, arquitectura entregada
+    - People Behind: venues/eventos, propuesta en evaluación
+    - Boxy: sin contexto detallado
+    - Mensajería Palma: sin contexto detallado
+    - Botica Moderna: salud, contratos en desarrollo
+    - Promotora Abarrotera: retail, propuesta Abarrote MX
+    - José Luis Oviedo: nuevo, post-zoom follow-up
+  expected_output: >
+    Lista de seguimientos con:
+    - Cliente | Días sin contacto | Acción recomendada | Draft de mensaje
+    Mínimo: cubrir los 4 clientes en emergencia
+  agent: sales_agent
+
+prospect_new_leads:
+  description: >
+    Busca 5-10 nuevas PyMEs mexicanas que podrían beneficiarse de los servicios de NeMo.
+    Criterios de búsqueda:
+    - Sectores: manufactura, retail, agroindustria, eventos, nearshoring, salud
+    - Ubicación: preferencia Monterrey/NL, después CDMX, Guadalajara, Querétaro
+    - Tamaño: 10-500 empleados
+    - Señales de necesidad: sitio web desactualizado, sin presencia digital,
+      crecimiento reciente, expansión, problemas operativos visibles
+
+    Fuentes de prospección:
+    - LinkedIn (buscar dueños de PyMEs, directores de operaciones)
+    - Google Maps (negocios locales con reviews pero sin sistema)
+    - DENUE/INEGI (directorios empresariales)
+    - CAINTRA, CANACO (cámaras de comercio Monterrey)
+    - Noticias locales (empresas en crecimiento, nearshoring)
+  expected_output: >
+    Tabla de leads con:
+    - Empresa | Sector | Ubicación | Tamaño estimado | Contacto | Score (1-10) | Razón
+    Mínimo 5 leads calificados con score > 6
+  agent: sales_agent
+
+# ─────────────────────────────────────────────
+# CONTENT & MARKETING TASKS
+# ─────────────────────────────────────────────
+create_linkedin_post:
+  description: >
+    Crea un post de LinkedIn para la cuenta de NeMo/Ari.
+    El post debe:
+    1. Seguir los pilares de contenido de NeMo
+    2. Ser relevante para PyMEs mexicanas
+    3. Incluir un hook fuerte en las primeras 2 líneas
+    4. Tener entre 150-300 palabras
+    5. Incluir 3-5 hashtags relevantes
+    6. Terminar con CTA o pregunta para engagement
+
+    Tono: Profesional pero cercano, con datos reales, sin buzzwords.
+    Idioma: Español mexicano natural.
+
+    Temas prioritarios esta semana:
+    - Digitalización de PyMEs en México (datos INEGI)
+    - Cómo la IA está cambiando la manufactura en Nuevo León
+    - Behind-the-scenes de construir NeMo
+    - Caso de éxito (anonimizado) de un cliente
+  expected_output: >
+    Post de LinkedIn listo para publicar:
+    - Texto completo con formato
+    - 3-5 hashtags
+    - Sugerencia de imagen/visual
+    - Mejor hora de publicación
+  agent: content_agent
+
+create_sales_material:
+  description: >
+    Genera material de ventas personalizado para un prospecto o cliente específico.
+    Puede ser:
+    - One-pager del servicio relevante
+    - Email de propuesta inicial
+    - Presentación corta (outline)
+    - Caso de éxito relevante para su sector
+
+    Adaptar al sector y tamaño del cliente. Usar datos reales del mercado mexicano.
+    Incluir pricing de Q1 (precios de amigo) o Q2 (transición) según la fecha.
+  expected_output: >
+    Material de ventas en formato markdown, listo para convertir a PDF/DOCX.
+    Personalizado para el cliente/prospecto indicado.
+  agent: content_agent
+
+# ─────────────────────────────────────────────
+# OPERATIONS TASKS
+# ─────────────────────────────────────────────
+morning_scan:
+  description: >
+    Scan operativo de las 8:00am.
+    1. Leer WEEKLY.md para contexto semanal
+    2. Leer cada STATUS.md en _clientes/
+    3. Calcular días sin contacto para cada cliente
+    4. Identificar entregas pendientes para hoy
+    5. Verificar juntas del día en calendario
+    6. Generar DAILY.md actualizado
+
+    Formato de alerta:
+    - 🟢 OK: contacto en últimas 48h
+    - 🟡 ADVERTENCIA: 2-5 días sin contacto
+    - 🔴 EMERGENCIA: >5 días sin contacto
+  expected_output: >
+    DAILY.md actualizado con:
+    - Agenda del día
+    - Alertas por cliente
+    - Entregas pendientes
+    - Prioridades ordenadas
+  agent: operations_agent
+
+pipeline_update:
+  description: >
+    Actualización del pipeline de las 5:00pm.
+    1. Revisar qué avanzó hoy (emails enviados, juntas, entregas)
+    2. Actualizar STATUS.md de clientes que tuvieron actividad
+    3. Sincronizar con Google Sheets (CRM)
+    4. Marcar tareas completadas
+    5. Identificar bloqueos para mañana
+  expected_output: >
+    Resumen de cambios en pipeline:
+    - Clientes actualizados
+    - Movimientos de etapa
+    - Bloqueos identificados
+    - Preview de mañana
+  agent: operations_agent
+
+# ─────────────────────────────────────────────
+# CUSTOMER SUCCESS TASKS
+# ─────────────────────────────────────────────
+onboarding_check:
+  description: >
+    Verificar estado de onboarding de clientes nuevos/recientes.
+    Para cada cliente en onboarding:
+    1. ¿Se firmó contrato? ¿Cuál(es)?
+    2. ¿Se hizo kickoff meeting?
+    3. ¿Se configuró carpeta de cliente?
+    4. ¿Se entregó primer entregable?
+    5. ¿Se programó check-in semanal?
+
+    Usar el checklist de _sistema/checklists/CHECKLIST_nuevo_cliente.md
+    como referencia.
+  expected_output: >
+    Tabla de onboarding:
+    - Cliente | Etapa | % Completado | Siguiente paso | Fecha límite
+    Con alertas para clientes atrasados en onboarding.
+  agent: customer_success_agent
+
+retention_monitor:
+  description: >
+    Monitorear señales de churn en clientes activos.
+    Señales a detectar:
+    1. Respuestas cada vez más lentas
+    2. Cancelación de juntas
+    3. Reducción de scope pedido
+    4. Quejas directas o indirectas
+    5. Silencio prolongado (>1 semana sin interacción)
+
+    Para cada señal detectada, generar plan de retención:
+    - Acción inmediata (email, llamada, oferta de valor)
+    - Escalación a Ari si es necesario
+    - Propuesta de valor adicional sin costo
+  expected_output: >
+    Reporte de health check:
+    - Cliente | Health Score (1-10) | Señales | Acción recomendada
+    Enfocarse en los 4 clientes activos primero.
+  agent: customer_success_agent
